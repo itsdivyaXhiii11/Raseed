@@ -4,5 +4,7 @@
   "items": [],
   "total": 50.0,
   "calculated_total": 0.0,
-  "total_mismatch": true
+  "mismatch_gap": 50.0,
+  "total_mismatch": true,
+  "mismatch_note": "no items parsed but total is 50.0"
 }

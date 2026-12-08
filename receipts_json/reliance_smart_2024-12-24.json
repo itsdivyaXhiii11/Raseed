@@ -23,5 +23,7 @@
   ],
   "total": 413.0,
   "calculated_total": 413.0,
-  "total_mismatch": false
+  "mismatch_gap": 0.0,
+  "total_mismatch": false,
+  "mismatch_note": ""
 }

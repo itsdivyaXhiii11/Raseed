@@ -23,5 +23,7 @@
   ],
   "total": 100.0,
   "calculated_total": 67.0,
-  "total_mismatch": true
+  "mismatch_gap": 33.0,
+  "total_mismatch": true,
+  "mismatch_note": "gap equals 33.0, possible tax / service charge / rounding"
 }

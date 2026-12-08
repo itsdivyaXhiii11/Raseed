@@ -78,7 +78,7 @@ def main() -> None:
 
     # ── Phase 4: Validation warnings ────────────────────────────────────
     warnings = validate_receipt(receipt)
-    mismatch_flag, extracted_total, calc_total = flag_mismatch(receipt)
+    mismatch_flag, extracted_total, calc_total, gap, detail = flag_mismatch(receipt)
 
     # ── Phase 5: Output ─────────────────────────────────────────────────
     output_json = schema.to_json()
@@ -97,15 +97,19 @@ def main() -> None:
 
         if mismatch_flag:
             print(
-                f"  🚩 TOTAL MISMATCH: extracted={extracted_total} ≠ calculated={calc_total}",
+                f"  🚩 TOTAL MISMATCH: extracted={extracted_total} ≠ "
+                f"calculated={calc_total}  (gap={gap})",
                 file=sys.stderr,
             )
+            if schema.mismatch_note:
+                print(f"  📝 Note: {schema.mismatch_note}", file=sys.stderr)
         else:
             print(f"  ✓  Total matches ({extracted_total} == {calc_total})", file=sys.stderr)
 
     # ── Phase 6: Append to CSV ──────────────────────────────────────────
     appended = append_to_csv(
         receipt,
+        schema,
         csv_path=args.csv,
         source_file=image_input.filename,
         force=args.force,

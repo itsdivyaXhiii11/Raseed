@@ -13,6 +13,7 @@ import os
 from typing import List, Optional, Set
 
 from .parser import Receipt, ReceiptItem
+from .schemas import ReceiptSchema
 
 
 # ── CSV schema ───────────────────────────────────────────────────────────
@@ -25,7 +26,9 @@ CSV_HEADERS = [
     "items_json",           # compact JSON of all items for audit
     "receipt_total",
     "calculated_total",
+    "mismatch_gap",
     "mismatch",
+    "mismatch_note",
     "source_file",          # original image filename
 ]
 
@@ -33,7 +36,11 @@ CSV_HEADERS = [
 # ── Fingerprint ──────────────────────────────────────────────────────────
 
 
-def _receipt_fingerprint(receipt: Receipt, source_file: str = "") -> str:
+def _receipt_fingerprint(
+    receipt: Receipt,
+    schema: ReceiptSchema,
+    source_file: str = "",
+) -> str:
     """
     Deterministic SHA-256 fingerprint of a receipt's content.
 
@@ -81,6 +88,7 @@ def _existing_fingerprints(csv_path: str) -> Set[str]:
 
 def append_to_csv(
     receipt: Receipt,
+    schema: ReceiptSchema,
     csv_path: str = "expenses.csv",
     source_file: str = "",
     force: bool = False,
@@ -93,7 +101,8 @@ def append_to_csv(
     the row is **skipped** unless *force* is True.
 
     Args:
-        receipt: Parsed Receipt object.
+        receipt: Parsed Receipt object (used for fingerprint).
+        schema: Validated ReceiptSchema (used for all CSV fields).
         csv_path: Path to the CSV file.
         source_file: Original image filename (for audit trail).
         force: If True, skip duplicate check and always append.
@@ -101,7 +110,7 @@ def append_to_csv(
     Returns:
         True if a new row was written, False if skipped (duplicate).
     """
-    fp = _receipt_fingerprint(receipt, source_file)
+    fp = _receipt_fingerprint(receipt, schema, source_file)
 
     # ── Duplicate check ──────────────────────────────────────────────
     if not force:
@@ -119,17 +128,19 @@ def append_to_csv(
 
         writer.writerow([
             fp,
-            receipt.shop_name,
-            receipt.date,
-            len(receipt.items),
+            schema.shop_name,
+            schema.date,
+            len(schema.items),
             json.dumps(
                 [{"name": i.name, "qty": i.quantity, "line_total": i.line_total}
-                 for i in receipt.items],
+                 for i in schema.items],
                 ensure_ascii=False,
             ),
-            receipt.total,
-            receipt.calculated_total,
-            receipt.total_mismatch,
+            schema.total,
+            schema.calculated_total,
+            schema.mismatch_gap,
+            schema.total_mismatch,
+            schema.mismatch_note,
             source_file,
         ])
 
