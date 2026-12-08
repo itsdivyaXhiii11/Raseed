@@ -14,7 +14,7 @@ An intelligent agent that reads uploaded bill/receipt images, extracts shop name
 | **Duplicate detection** — SHA-256 fingerprint prevents re-upload duplicates | ✅ |
 | **Total mismatch flag** — Flags when total ≠ sum(items) with gap analysis | ✅ |
 | **Mismatch notes** — "gap equals 33.0, possible tax / service charge" | ✅ |
-| **Streamlit UI** — Web interface for interactive use | ✅ |
+| **Web UI** — Beautiful browser interface (zero extra deps) | ✅ |
 | **Test suite** — 12 receipts, 100% accuracy | ✅ |
 
 ## Quick Start
@@ -30,8 +30,8 @@ pip install -r requirements.txt
 # Run the CLI
 python raseed.py sample_receipts/01_big_bazaar.png
 
-# Run the Streamlit UI
-streamlit run app.py
+# Run the Web UI (opens at http://localhost:8080)
+python server.py
 ```
 
 ## Usage
@@ -58,17 +58,20 @@ python raseed.py receipt.jpg --force
 python raseed.py
 ```
 
-### Streamlit UI
+### Web UI
 
 ```bash
-streamlit run app.py
+python server.py
 ```
 
-Opens a browser at `http://localhost:8501` with:
+Opens a browser at `http://localhost:8080` with:
 - Drag-and-drop image upload
-- Sample receipt quick-loader
+- Sample receipt quick-loader from sidebar
 - Side-by-side image + extracted data view
-- Three output tabs: JSON, CSV, Flagged Receipts
+- Four output tabs: JSON, CSV, Flagged Receipts, Analytics
+- Interactive bar charts for totals vs calculated and mismatch gaps
+- Session history with per-receipt tracking
+- Dark glass-morphism design with animations
 
 ## Three Outputs
 
@@ -151,10 +154,12 @@ Runs all 12 receipts through the full pipeline and reports field-level accuracy.
 
 ```
 Raseed/
-├── app.py                     # Streamlit UI
+├── server.py                  # Web UI server (Python built-in, no deps)
 ├── raseed.py                  # CLI entry point
 ├── requirements.txt
 ├── README.md
+├── slides.md                  # Presentation slides
+├── demo_script.md             # Demo video script
 ├── expenses.csv               # Growing CSV expense log
 ├── receipts_json/             # One JSON file per receipt
 ├── sample_receipts/           # 12 test receipt images
