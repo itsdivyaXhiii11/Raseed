@@ -9,3 +9,7 @@ Thumbs.db
 
 # Generated sample images (keep the script, not the outputs)
 # sample_receipts/*.png
+
+# Build artifacts
+expenses.csv
+receipts_json/
