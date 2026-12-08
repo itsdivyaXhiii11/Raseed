@@ -3,12 +3,15 @@
 Raseed — Bill & Receipt Analyzer
 
 Usage:
-    python raseed.py <image_path> [--json] [--verbose]
+    python raseed.py [image_path] [--json] [--verbose]
+
+If no image path is given, an interactive file-picker dialog opens.
 """
 
 import argparse
 import sys
 
+from core.input_handler import resolve_input
 from core.ocr import extract_text
 from core.parser import parse_receipt
 from core.validator import validate_receipt, flag_mismatch
@@ -19,31 +22,39 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Raseed — analyse a bill/receipt image and log expenses."
     )
-    parser.add_argument("image", help="Path to the receipt image file")
+    parser.add_argument(
+        "image", nargs="?", default=None,
+        help="Path to the receipt image file (JPG, PNG, WebP). Omit for interactive file picker.",
+    )
     parser.add_argument("--json", action="store_true", help="Output JSON to stdout")
     parser.add_argument(
-        "--csv", default="expenses.csv", help="Path to CSV expense log (default: expenses.csv)"
+        "--csv", default="expenses.csv",
+        help="Path to CSV expense log (default: expenses.csv)",
     )
     parser.add_argument("--verbose", "-v", action="store_true", help="Print debug information")
     args = parser.parse_args()
 
-    # ── Step 1: OCR ──────────────────────────────────────────────────────
-    if args.verbose:
-        print(f"[*] Reading image: {args.image}", file=sys.stderr)
+    # ── Phase 1: Input handling ─────────────────────────────────────────
+    image_input = resolve_input(args.image)
 
-    raw_text = extract_text(args.image)
+    if args.verbose:
+        print(f"[*] Loaded image: {image_input}", file=sys.stderr)
+        print(f"[*] Base64 length: {len(image_input.encode_base64())} chars", file=sys.stderr)
+
+    # ── Phase 2: OCR ────────────────────────────────────────────────────
+    raw_text = extract_text(image_input.path)
 
     if args.verbose:
         print(f"[*] Raw OCR text:\n{raw_text}\n", file=sys.stderr)
 
-    # ── Step 2: Parse ────────────────────────────────────────────────────
+    # ── Phase 3: Parse ──────────────────────────────────────────────────
     receipt = parse_receipt(raw_text)
 
-    # ── Step 3: Validate ─────────────────────────────────────────────────
+    # ── Phase 4: Validate ───────────────────────────────────────────────
     warnings = validate_receipt(receipt)
     mismatch_flag, extracted_total, calc_total = flag_mismatch(receipt)
 
-    # ── Step 4: Output ───────────────────────────────────────────────────
+    # ── Phase 5: Output ─────────────────────────────────────────────────
     if args.json:
         print(receipt_to_json(receipt))
     else:
@@ -65,7 +76,7 @@ def main() -> None:
         else:
             print(f"  ✓  Total matches ({extracted_total} == {calc_total})", file=sys.stderr)
 
-    # ── Step 5: Append to CSV ────────────────────────────────────────────
+    # ── Phase 6: Append to CSV ──────────────────────────────────────────
     append_to_csv(receipt, csv_path=args.csv)
     if args.verbose:
         print(f"[*] Appended to {args.csv}", file=sys.stderr)

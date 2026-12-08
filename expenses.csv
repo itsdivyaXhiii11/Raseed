@@ -1,8 +1,30 @@
-shop_name,date,item_name,quantity,price,total,calculated_total,mismatch
-Big Bazaar,2024-12-01,Milk,1,56.0,115.0,115.0,False
-Big Bazaar,2024-12-01,Bread,1,35.0,115.0,115.0,False
-Big Bazaar,2024-12-01,Eggs,2,12.0,115.0,115.0,False
-FreshMart,2024-11-15,Apple,1,30.0,100.0,67.0,True
-FreshMart,2024-11-15,Banana,1,12.0,100.0,67.0,True
-FreshMart,2024-11-15,Orange,1,25.0,100.0,67.0,True
-Corner Tea Stall,2024-10-20,Tea,1,10.0,10.0,10.0,False
+shop_name,date,item_name,quantity,line_total,unit_price,receipt_total,calculated_total,mismatch
+Big Bazaar,2024-12-01,Milk,1,56.0,56.0,103.0,103.0,False
+Big Bazaar,2024-12-01,Bread,1,35.0,35.0,103.0,103.0,False
+Big Bazaar,2024-12-01,Eggs,2,12.0,6.0,103.0,103.0,False
+DMart,2024-12-05,Rice 5kg,1,225.0,225.0,410.0,410.0,False
+DMart,2024-12-05,Toothpaste,2,140.0,70.0,410.0,410.0,False
+DMart,2024-12-05,Soap,1,45.0,45.0,410.0,410.0,False
+Amazon Fresh,2024-12-10,Banana dozen,1,60.0,60.0,380.0,380.0,False
+Amazon Fresh,2024-12-10,Almonds 250g,1,320.0,320.0,380.0,380.0,False
+Sharma Kirana Store,2024-12-12,Sugar,1,42.0,42.0,442.0,442.0,False
+Sharma Kirana Store,2024-12-12,Tea,1,195.0,195.0,442.0,442.0,False
+Sharma Kirana Store,2024-12-12,Biscuits,1,30.0,30.0,442.0,442.0,False
+Sharma Kirana Store,2024-12-12,Cooking Oil,1,175.0,175.0,442.0,442.0,False
+FreshMart,2024-11-15,Apple,1,30.0,30.0,100.0,67.0,True
+FreshMart,2024-11-15,Banana,1,12.0,12.0,100.0,67.0,True
+FreshMart,2024-11-15,Orange,1,25.0,25.0,100.0,67.0,True
+MedPlus Pharmacy,2024-11-18,Dolo 650,2,45.0,22.5,150.0,65.0,True
+MedPlus Pharmacy,2024-11-18,Band-aid,1,20.0,20.0,150.0,65.0,True
+Corner Tea Stall,2024-10-20,Tea,1,10.0,10.0,10.0,10.0,False
+Swiggy Instamart,2024-12-20,Pasta,1,85.0,85.0,285.0,285.0,False
+Swiggy Instamart,2024-12-20,Sauce,1,120.0,120.0,285.0,285.0,False
+Swiggy Instamart,2024-12-20,Coke,2,80.0,40.0,285.0,285.0,False
+Zomato,2024-12-22,Butter Chicken,1,320.0,320.0,620.0,500.0,True
+Zomato,2024-12-22,Naan,2,60.0,30.0,620.0,500.0,True
+Zomato,2024-12-22,Salad,1,120.0,120.0,620.0,500.0,True
+Reliance Smart,2024-12-24,Detergent,1,98.0,98.0,413.0,413.0,False
+Reliance Smart,2024-12-24,Shampoo,1,180.0,180.0,413.0,413.0,False
+Reliance Smart,2024-12-24,Soap,3,135.0,45.0,413.0,413.0,False
+Croma Electronics,2024-12-26,HDMI Cable,1,499.0,499.0,1300.0,1198.0,True
+Croma Electronics,2024-12-26,Mouse,1,699.0,699.0,1300.0,1198.0,True

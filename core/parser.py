@@ -7,15 +7,31 @@ from typing import List, Optional, Tuple
 
 
 class ReceiptItem:
-    """A single line item on a receipt."""
+    """A single line item on a receipt.
 
-    def __init__(self, name: str, quantity: int, price: float):
+    On a standard receipt the *line_total* (quantity × unit price) is what
+    appears on the bill.  The *unit_price* is derived for reference.
+    """
+
+    def __init__(self, name: str, quantity: int, line_total: float):
         self.name = name.strip()
         self.quantity = quantity
-        self.price = price
+        self.line_total = line_total
+
+    @property
+    def unit_price(self) -> float:
+        """Derived unit price (line_total / quantity)."""
+        if self.quantity == 0:
+            return 0.0
+        return round(self.line_total / self.quantity, 2)
 
     def to_dict(self) -> dict:
-        return {"name": self.name, "quantity": self.quantity, "price": self.price}
+        return {
+            "name": self.name,
+            "quantity": self.quantity,
+            "line_total": self.line_total,
+            "unit_price": self.unit_price,
+        }
 
 
 class Receipt:
@@ -35,7 +51,7 @@ class Receipt:
 
     @property
     def calculated_total(self) -> float:
-        return round(sum(item.price * item.quantity for item in self.items), 2)
+        return round(sum(item.line_total for item in self.items), 2)
 
     @property
     def total_mismatch(self) -> bool:
@@ -67,7 +83,7 @@ _DATE_PATTERNS = [
 ]
 
 _ITEM_LINE = re.compile(
-    r"^\s*(?:(\d+)\s*(?:x\s*)?)?([A-Za-z\s]+?)\s+(?:Rs\.?|INR|₹)?\s*(\d+\.?\d*)\s*$"
+    r"^\s*(?:(\d+)\s*(?:x\s*)?)?([A-Za-z0-9\s./-]+?)\s+(?:Rs\.?|INR|₹)?\s*(\d+\.?\d*)\s*$"
 )
 
 _TOTAL_PATTERNS = [
@@ -111,7 +127,12 @@ def _extract_date(text: str) -> str:
 
 
 def _extract_items(text: str) -> List[ReceiptItem]:
-    """Parse line-item rows from OCR text."""
+    """Parse line-item rows from OCR text.
+
+    The price on a receipt line is the *line total* (what you pay for that
+    row), not the unit price.  If a quantity is given (e.g. "2 x Soap 135.00")
+    the line total is 135.00; the unit price is derived later.
+    """
     items: List[ReceiptItem] = []
     for line in text.split("\n"):
         line = line.strip()
@@ -120,8 +141,8 @@ def _extract_items(text: str) -> List[ReceiptItem]:
             qty_str = match.group(1)
             qty = int(qty_str) if qty_str else 1
             name = match.group(2).strip()
-            price = float(match.group(3))
-            items.append(ReceiptItem(name, qty, price))
+            line_total = float(match.group(3))
+            items.append(ReceiptItem(name, qty, line_total))
     return items
 
 

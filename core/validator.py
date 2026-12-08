@@ -14,8 +14,8 @@ def validate_receipt(receipt: Receipt) -> List[str]:
         - Shop name is present.
         - Date is present.
         - At least one item exists.
-        - Every item has a non-empty name and positive price.
-        - Total matches the sum of (quantity × price) within a tolerance.
+        - Every item has a non-empty name and positive line total.
+        - Total matches the sum of line totals within a tolerance.
         - Total is positive.
 
     Returns:
@@ -35,8 +35,8 @@ def validate_receipt(receipt: Receipt) -> List[str]:
         for idx, item in enumerate(receipt.items, start=1):
             if not item.name:
                 warnings.append(f"Item #{idx} has an empty name.")
-            if item.price <= 0:
-                warnings.append(f"Item #{idx} ('{item.name}') has non-positive price {item.price}.")
+            if item.line_total <= 0:
+                warnings.append(f"Item #{idx} ('{item.name}') has non-positive line total {item.line_total}.")
 
     if receipt.total <= 0:
         warnings.append(f"Total is non-positive ({receipt.total}).")
