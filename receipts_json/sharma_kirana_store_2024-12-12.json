@@ -1,0 +1,33 @@
+{
+  "shop_name": "Sharma Kirana Store",
+  "date": "2024-12-12",
+  "items": [
+    {
+      "name": "Sugar",
+      "quantity": 1,
+      "line_total": 42.0,
+      "unit_price": 42.0
+    },
+    {
+      "name": "Tea",
+      "quantity": 1,
+      "line_total": 195.0,
+      "unit_price": 195.0
+    },
+    {
+      "name": "Biscuits",
+      "quantity": 1,
+      "line_total": 30.0,
+      "unit_price": 30.0
+    },
+    {
+      "name": "Cooking Oil",
+      "quantity": 1,
+      "line_total": 175.0,
+      "unit_price": 175.0
+    }
+  ],
+  "total": 442.0,
+  "calculated_total": 442.0,
+  "total_mismatch": false
+}

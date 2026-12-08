@@ -1,0 +1,27 @@
+{
+  "shop_name": "Reliance Smart",
+  "date": "2024-12-24",
+  "items": [
+    {
+      "name": "Detergent",
+      "quantity": 1,
+      "line_total": 98.0,
+      "unit_price": 98.0
+    },
+    {
+      "name": "Shampoo",
+      "quantity": 1,
+      "line_total": 180.0,
+      "unit_price": 180.0
+    },
+    {
+      "name": "Soap",
+      "quantity": 3,
+      "line_total": 135.0,
+      "unit_price": 45.0
+    }
+  ],
+  "total": 413.0,
+  "calculated_total": 413.0,
+  "total_mismatch": false
+}
