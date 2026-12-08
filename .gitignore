@@ -1,15 +1,23 @@
 # Virtual environment
 .venv/
+venv/
+env/
+
+# Python bytecode
 __pycache__/
 *.pyc
+*.pyo
 
 # OS files
 .DS_Store
 Thumbs.db
 
-# Generated sample images (keep the script, not the outputs)
-# sample_receipts/*.png
-
-# Build artifacts
+# Generated output files
 expenses.csv
 receipts_json/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -49,7 +49,7 @@ def make_receipt(filename: str, lines: list, fmt: str = "PNG"):
 
     path = os.path.join(OUTPUT_DIR, filename)
     img.save(path, format=fmt)
-    print(f"  ✓ {filename}  ({w}x{h}, {fmt})")
+    print(f"  Created {filename}  ({w}x{h}, {fmt})")
     return path
 
 
@@ -197,7 +197,7 @@ def main():
     for filename, fmt, lines in receipts:
         make_receipt(filename, lines, fmt=fmt)
 
-    print("\n── Summary ──────────────────────────────────")
+    print("\nSummary:")
     print(f"  Total: {len(receipts)} receipts")
     print(f"  Normal: {sum(1 for f,_,_ in receipts if 'mismatch' not in f and 'no_items' not in f)}")
     print(f"  Mismatch: {sum(1 for f,_,_ in receipts if 'mismatch' in f)}")
@@ -205,7 +205,8 @@ def main():
     print(f"\n  Formats: PNG ({sum(1 for f,_,_ in receipts if f.endswith('.png'))}), "
           f"JPG ({sum(1 for f,_,_ in receipts if f.endswith('.jpg'))}), "
           f"WebP ({sum(1 for f,_,_ in receipts if f.endswith('.webp'))})")
-    print("\nDone. Run tests with:\n")
+    print("\nDone. Run tests with:")
+    print()
     print("  python raseed.py sample_receipts/01_big_bazaar.png --verbose")
     print("  python raseed.py sample_receipts/05_mismatch_freshmart.png --verbose")
     print("  python raseed.py sample_receipts/07_swiggy.jpg --verbose")

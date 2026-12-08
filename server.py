@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Raseed — Web UI Server
+Raseed - Web interface server.
 
-A modern, beautiful web interface for the Bill & Receipt Analyzer.
-Zero external dependencies — uses Python's built-in http.server.
+Serves a browser-based UI for the Bill and Receipt Analyzer.
+Uses only Python's built-in http.server module (no external dependencies).
 
 Run:  python server.py
 Then: http://localhost:8080
@@ -618,18 +618,18 @@ code { font-family: 'JetBrains Mono', monospace; }
          ═══════════════════════════════════════════════════════════════ -->
     <aside class="sidebar">
         <div class="sidebar-brand">
-            <div class="logo">🧾</div>
+            <div class="logo">R</div>
             <h1>Raseed</h1>
             <p>Bill &amp; Receipt Analyzer</p>
         </div>
 
         <div class="sidebar-section">
-            <div class="sidebar-section-title">📁 Samples</div>
+            <div class="sidebar-section-title">Samples</div>
             <div id="sample-list"></div>
         </div>
 
         <div class="sidebar-section">
-            <div class="sidebar-section-title">📊 Session</div>
+            <div class="sidebar-section-title">Session</div>
             <div class="stat-box">
                 <div class="stat-row">
                     <span class="stat-label">Processed</span>
@@ -641,14 +641,14 @@ code { font-family: 'JetBrains Mono', monospace; }
                 </div>
                 <div class="stat-row">
                     <span class="stat-label">Accuracy</span>
-                    <span class="stat-value" id="s-acc">—</span>
+                    <span class="stat-value" id="s-acc">-</span>
                 </div>
             </div>
-            <button class="btn-danger" onclick="clearSession()" style="margin-top:0.5rem;">🗑 Clear</button>
+            <button class="btn-danger" onclick="clearSession()" style="margin-top:0.5rem;">Clear</button>
         </div>
 
         <div style="margin-top:auto; padding-top:1rem; border-top:1px solid var(--border); font-size:0.65rem; color:var(--text-muted); text-align:center;">
-            v2.0 · <a href="https://github.com/itsdivyaXhiii11/Raseed">GitHub</a>
+            <a href="https://github.com/itsdivyaXhiii11/Raseed">GitHub</a>
         </div>
     </aside>
 
@@ -658,13 +658,13 @@ code { font-family: 'JetBrains Mono', monospace; }
     <main class="main">
 
         <div class="header">
-            <h1>🧾 Raseed</h1>
+            <h1>Raseed</h1>
             <p>Upload a receipt — extract, validate, log, and detect mismatches</p>
         </div>
 
         <!-- Upload -->
         <div class="upload-zone" id="uz">
-            <div class="icon">📄</div>
+            <div class="icon"></div>
             <p>Drop your receipt here, or click to browse</p>
             <div class="hint">JPG · PNG · WebP</div>
             <input type="file" id="fi" accept=".jpg,.jpeg,.png,.webp">
@@ -673,7 +673,7 @@ code { font-family: 'JetBrains Mono', monospace; }
         <!-- Loading -->
         <div class="loading-overlay" id="loading">
             <div class="spinner"></div>
-            <p>🔍 Analyzing receipt…</p>
+            <p>Analyzing receipt...</p>
         </div>
 
         <!-- Toast container -->
@@ -688,7 +688,7 @@ code { font-family: 'JetBrains Mono', monospace; }
                 <div class="receipt-img-wrap" id="rimg"></div>
                 <div class="receipt-data-wrap">
                     <div class="card" style="animation-delay:0.05s;">
-                        <div class="card-title">📊 Summary</div>
+                        <div class="card-title">Summary</div>
                         <div class="metrics" id="metrics"></div>
                         <div class="gap-wrap" id="gap-wrap"></div>
                         <div id="note-area"></div>
@@ -697,17 +697,17 @@ code { font-family: 'JetBrains Mono', monospace; }
             </div>
 
             <div class="card" style="animation-delay:0.1s;">
-                <div class="card-title">📋 Items</div>
+                <div class="card-title">Items</div>
                 <div id="items-area"></div>
             </div>
 
             <div class="card" style="animation-delay:0.15s;">
-                <div class="card-title">📦 Outputs</div>
+                <div class="card-title">Outputs</div>
                 <div class="tab-bar">
                     <button class="tab-btn active" onclick="sw('json')">JSON</button>
                     <button class="tab-btn" onclick="sw('csv')">CSV</button>
-                    <button class="tab-btn" onclick="sw('flag')">🚩 Flagged</button>
-                    <button class="tab-btn" onclick="sw('an')">📊 Analytics</button>
+                    <button class="tab-btn" onclick="sw('flag')">Flagged</button>
+                    <button class="tab-btn" onclick="sw('an')">Analytics</button>
                 </div>
                 <div class="tab-pane active" id="p-json"></div>
                 <div class="tab-pane" id="p-csv"></div>
@@ -719,12 +719,12 @@ code { font-family: 'JetBrains Mono', monospace; }
         </div>
 
         <div class="empty-state" id="empty">
-            <div class="icon">🖼️</div>
+            <div class="icon"></div>
             <p>Upload a receipt or pick a sample</p>
         </div>
 
         <div class="footer">
-            🧾 Raseed · Python + Tesseract + Pydantic · <a href="https://github.com/itsdivyaXhiii11/Raseed">GitHub</a>
+            Raseed · Python + Tesseract + Pydantic · <a href="https://github.com/itsdivyaXhiii11/Raseed">GitHub</a>
         </div>
     </main>
 </div>
@@ -761,7 +761,7 @@ async function loadSamples() {
             `<button class="sample-item" onclick="proc('${s.path}','${s.name}')">
                 <span class="dot ${s.mismatch ? 'dot-warn' : 'dot-ok'}"></span>
                 <span class="name">${s.name}</span>
-                <span class="tag ${s.mismatch ? 'tag-warn' : 'tag-ok'}">${s.mismatch ? '🚩' : '✓'}</span>
+                <span class="tag ${s.mismatch ? 'tag-warn' : 'tag-ok'}">${s.mismatch ? '!' : 'OK'}</span>
             </button>`
         ).join('');
     } catch(e) { console.error(e); }
@@ -823,8 +823,8 @@ function showRes(d, name) {
 
     // Status
     $('status-area').innerHTML = d.total_mismatch
-        ? `<div class="status-badge danger">🚩 Mismatch — ₹${d.total} ≠ ₹${d.calculated_total} (gap ₹${d.mismatch_gap})</div>`
-        : `<div class="status-badge success">✅ Match — ₹${d.total} = ₹${d.calculated_total}</div>`;
+        ? `<div class="status-badge danger">Mismatch: Rs.${d.total} != Rs.${d.calculated_total} (gap Rs.${d.mismatch_gap})</div>`
+        : `<div class="status-badge success">Match: Rs.${d.total} = Rs.${d.calculated_total}</div>`;
 
     // Image
     $('rimg').innerHTML = `<img src="/api/image?name=${encodeURIComponent(name)}" alt="receipt">`;
@@ -834,9 +834,9 @@ function showRes(d, name) {
         { l: 'Shop', v: d.shop_name, c: '' },
         { l: 'Date', v: d.date, c: '' },
         { l: 'Items', v: d.items.length, c: '' },
-        { l: 'Total', v: '₹' + d.total.toFixed(2), c: d.total_mismatch ? 'danger' : '' },
-        { l: 'Calc', v: '₹' + d.calculated_total.toFixed(2), c: d.total_mismatch ? '' : 'success' },
-        { l: 'Gap', v: '₹' + d.mismatch_gap.toFixed(2), c: d.total_mismatch ? 'danger' : 'success' },
+        { l: 'Total', v: 'Rs.' + d.total.toFixed(2), c: d.total_mismatch ? 'danger' : '' },
+        { l: 'Calc', v: 'Rs.' + d.calculated_total.toFixed(2), c: d.total_mismatch ? '' : 'success' },
+        { l: 'Gap', v: 'Rs.' + d.mismatch_gap.toFixed(2), c: d.total_mismatch ? 'danger' : 'success' },
     ];
     $('metrics').innerHTML = mm.map(m => `<div class="metric"><div class="metric-label">${m.l}</div><div class="metric-value ${m.c}">${m.v}</div></div>`).join('');
 
@@ -848,15 +848,15 @@ function showRes(d, name) {
         <div class="gap-track"><div class="gap-fill ${bc}" style="width:${100-gp}%"></div></div>`;
 
     // Note
-    $('note-area').innerHTML = d.mismatch_note ? `<div class="note-box">📝 ${d.mismatch_note}</div>` : '';
+    $('note-area').innerHTML = d.mismatch_note ? `<div class="note-box">${d.mismatch_note}</div>` : '';
 
     // Items
     if (d.items.length) {
         $('items-area').innerHTML = `<table class="items-table"><thead><tr><th>#</th><th>Item</th><th class="center">Qty</th><th class="right">Line Total</th><th class="right">Unit</th></tr></thead><tbody>
-            ${d.items.map((x,i) => `<tr><td class="idx">${i+1}</td><td class="name">${x.name}</td><td class="center">${x.quantity}</td><td class="right mono">₹${x.line_total.toFixed(2)}</td><td class="right mono" style="color:var(--text-muted)">₹${x.unit_price.toFixed(2)}</td></tr>`).join('')}
+            ${d.items.map((x,i) => `<tr><td class="idx">${i+1}</td><td class="name">${x.name}</td><td class="center">${x.quantity}</td><td class="right mono">Rs.${x.line_total.toFixed(2)}</td><td class="right mono" style="color:var(--text-muted)">Rs.${x.unit_price.toFixed(2)}</td></tr>`).join('')}
         </tbody></table>`;
     } else {
-        $('items-area').innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>No items parsed</p></div>';
+        $('items-area').innerHTML = '<div class="empty-state"><div class="icon"></div><p>No items parsed</p></div>';
     }
 
     // Tabs
@@ -867,10 +867,10 @@ function showRes(d, name) {
 
     // Warnings
     $('warn-area').innerHTML = (d.warnings && d.warnings.length)
-        ? `<div class="card"><div class="card-title">⚠️ Warnings</div>${d.warnings.map(w => `<div class="note-box" style="margin-bottom:0.3rem;">⚠️ ${w}</div>`).join('')}</div>`
+        ? `<div class="card"><div class="card-title">Warnings</div>${d.warnings.map(w => `<div class="note-box" style="margin-bottom:0.3rem;">${w}</div>`).join('')}</div>`
         : '';
 
-    toast(`✅ ${d.shop_name}`, 's');
+    toast(`${d.shop_name}`, 's');
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -898,12 +898,12 @@ async function renderFlag() {
     try {
         const r = await fetch('/api/flagged'); const d = await r.json();
         if (d.flagged && d.flagged.length) {
-            $('p-flag').innerHTML = `<p style="margin-bottom:0.6rem;font-size:0.8rem;color:var(--text-secondary);">🚩 ${d.flagged.length} flagged</p>
-                ${d.flagged.map(f => `<div class="flagged-item"><div class="head"><span class="shop-name">🚩 ${f.shop_name}</span><span class="src">${f.source_file}</span></div>
-                <div class="figures"><span>Total: <span class="val danger">₹${f.receipt_total}</span></span><span>Calc: <span class="val success">₹${f.calculated_total}</span></span><span>Gap: <span class="val warn">₹${f.mismatch_gap}</span></span></div>
-                ${f.mismatch_note ? `<div class="note">📝 ${f.mismatch_note}</div>` : ''}</div>`).join('')}`;
+            $('p-flag').innerHTML = `<p style="margin-bottom:0.6rem;font-size:0.8rem;color:var(--text-secondary);">${d.flagged.length} flagged</p>
+                ${d.flagged.map(f => `<div class="flagged-item"><div class="head"><span class="shop-name">${f.shop_name}</span><span class="src">${f.source_file}</span></div>
+                <div class="figures"><span>Total: <span class="val danger">Rs.${f.receipt_total}</span></span><span>Calc: <span class="val success">Rs.${f.calculated_total}</span></span><span>Gap: <span class="val warn">Rs.${f.mismatch_gap}</span></span></div>
+                ${f.mismatch_note ? `<div class="note">${f.mismatch_note}</div>` : ''}</div>`).join('')}`;
         } else {
-            $('p-flag').innerHTML = '<div class="empty-state"><div class="icon">✅</div><p style="color:var(--success);">All totals match!</p></div>';
+            $('p-flag').innerHTML = '<div class="empty-state"><div class="icon"></div><p style="color:var(--success);">All totals match</p></div>';
         }
     } catch(e) { $('p-flag').innerHTML = ''; }
 }
@@ -918,16 +918,16 @@ function renderAn() {
         const th = (h.total / mx * 100).toFixed(0);
         const ch = (h.calculated_total / mx * 100).toFixed(0);
         const lb = h.shop_name.length > 7 ? h.shop_name.slice(0,7)+'…' : h.shop_name;
-        return `<div class="bar-g"><div style="display:flex;gap:2px;align-items:flex-end;height:100px;"><div class="bar-col b1" style="height:${th}%" title="₹${h.total}"></div><div class="bar-col b2" style="height:${ch}%" title="₹${h.calculated_total}"></div></div><div class="bar-lbl">${lb}</div></div>`;
+        return `<div class="bar-g"><div style="display:flex;gap:2px;align-items:flex-end;height:100px;"><div class="bar-col b1" style="height:${th}%" title="Rs.${h.total}"></div><div class="bar-col b2" style="height:${ch}%" title="Rs.${h.calculated_total}"></div></div><div class="bar-lbl">${lb}</div></div>`;
     }).join('');
 
     const gbars = history.map(h => {
         const gh = (h.mismatch_gap / mg * 100).toFixed(0);
         const lb = h.shop_name.length > 7 ? h.shop_name.slice(0,7)+'…' : h.shop_name;
-        return `<div class="bar-g"><div class="bar-col b3" style="height:${gh}%;width:40%;" title="₹${h.mismatch_gap}"></div><div class="bar-lbl">${lb}</div></div>`;
+        return `<div class="bar-g"><div class="bar-col b3" style="height:${gh}%;width:40%;" title="Rs.${h.mismatch_gap}"></div><div class="bar-lbl">${lb}</div></div>`;
     }).join('');
 
-    const rows = history.map((h,i) => `<tr><td>${i+1}</td><td>${h.shop_name}</td><td>${h.date}</td><td>${h.items.length}</td><td class="mono">₹${h.total.toFixed(2)}</td><td class="mono">₹${h.calculated_total.toFixed(2)}</td><td class="mono">₹${h.mismatch_gap.toFixed(2)}</td><td>${h.total_mismatch ? '🚩' : '✅'}</td></tr>`).join('');
+    const rows = history.map((h,i) => `<tr><td>${i+1}</td><td>${h.shop_name}</td><td>${h.date}</td><td>${h.items.length}</td><td class="mono">Rs.${h.total.toFixed(2)}</td><td class="mono">Rs.${h.calculated_total.toFixed(2)}</td><td class="mono">Rs.${h.mismatch_gap.toFixed(2)}</td><td>${h.total_mismatch ? 'Mismatch' : 'OK'}</td></tr>`).join('');
 
     $('p-an').innerHTML = `
         <div class="charts">
@@ -1185,7 +1185,7 @@ def _process(path, name):
 
 def main():
     server = HTTPServer((HOST, PORT), Handler)
-    print(f"  🧾  Raseed  —  http://localhost:{PORT}")
+    print(f"  Raseed running at http://localhost:{PORT}")
     webbrowser.open(f"http://localhost:{PORT}")
     try:
         server.serve_forever()

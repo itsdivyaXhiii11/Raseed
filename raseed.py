@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Raseed — Bill & Receipt Analyzer
+Raseed - Bill and Receipt Analyzer
 
 Usage:
     python raseed.py [image_path] [--vision] [--json] [--verbose]
@@ -68,7 +68,7 @@ def main() -> None:
     try:
         schema = receipt_to_schema(receipt)
     except Exception as e:
-        print(f"✗ Schema validation failed: {e}", file=sys.stderr)
+        print(f"Schema validation failed: {e}", file=sys.stderr)
         sys.exit(1)
 
     # Save validated JSON to disk (one file per receipt)
@@ -88,23 +88,23 @@ def main() -> None:
         print(output_json)
         print(file=sys.stderr)
 
-        print("── Validation ──────────────────────────────", file=sys.stderr)
+        print("Validation", file=sys.stderr)
         if warnings:
             for w in warnings:
-                print(f"  ⚠  {w}", file=sys.stderr)
+                print(f"  Warning: {w}", file=sys.stderr)
         else:
-            print("  ✓  All checks passed.", file=sys.stderr)
+            print("  All checks passed.", file=sys.stderr)
 
         if mismatch_flag:
             print(
-                f"  🚩 TOTAL MISMATCH: extracted={extracted_total} ≠ "
+                f"  Total mismatch: extracted={extracted_total} != "
                 f"calculated={calc_total}  (gap={gap})",
                 file=sys.stderr,
             )
             if schema.mismatch_note:
-                print(f"  📝 Note: {schema.mismatch_note}", file=sys.stderr)
+                print(f"  Note: {schema.mismatch_note}", file=sys.stderr)
         else:
-            print(f"  ✓  Total matches ({extracted_total} == {calc_total})", file=sys.stderr)
+            print(f"  Total matches ({extracted_total} == {calc_total})", file=sys.stderr)
 
     # ── Phase 6: Append to CSV ──────────────────────────────────────────
     appended = append_to_csv(

@@ -165,9 +165,9 @@ def print_report(results: dict):
     failed = results["failed"]
     accuracy = (passed / total) * 100 if total > 0 else 0
 
-    print("=" * 70)
-    print("  RASEED — Full Pipeline Test Report")
-    print("=" * 70)
+    print("=" * 60)
+    print("  RASEED - Full Pipeline Test Report")
+    print("=" * 60)
     print()
     print(f"  Total receipts tested:  {total}")
     print(f"  Passed:                 {passed}")
@@ -179,17 +179,17 @@ def print_report(results: dict):
     print()
 
     # Per-receipt breakdown
-    print("  ── Per-receipt breakdown ──────────────────────────────")
+    print("  Per-receipt breakdown:")
     print(f"  {'File':35s} {'Result':8s} {'Failures'}")
     print(f"  {'-'*35} {'-'*8} {'-'*30}")
     for fr in results["field_results"]:
         failed_checks = [c for c in fr["checks"] if not c[1]]
-        status = "✓ PASS" if not failed_checks else "✗ FAIL"
+        status = "PASS" if not failed_checks else "FAIL"
         failures = "; ".join(f"{c[0]}: {c[2]}" for c in failed_checks) if failed_checks else ""
         print(f"  {fr['file']:35s} {status:8s} {failures}")
 
     print()
-    print("  ── Field-level accuracy ───────────────────────────────")
+    print("  Field-level accuracy:")
     # Aggregate per field
     field_counts = {}
     for fr in results["field_results"]:
@@ -203,11 +203,11 @@ def print_report(results: dict):
 
     for name, counts in sorted(field_counts.items()):
         pct = (counts["ok"] / counts["total"]) * 100
-        bar = "█" * int(pct / 5) + "░" * (20 - int(pct / 5))
+        bar = "#" * int(pct / 5) + "-" * (20 - int(pct / 5))
         print(f"  {name:20s} {bar} {counts['ok']}/{counts['total']} ({pct:.0f}%)")
 
     print()
-    print("=" * 70)
+    print("=" * 60)
 
 
 def main():
