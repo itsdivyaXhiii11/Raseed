@@ -41,6 +41,7 @@ def main() -> None:
         "--csv", default="expenses.csv",
         help="Path to CSV expense log (default: expenses.csv)",
     )
+    parser.add_argument("--force", action="store_true", help="Bypass duplicate detection and append anyway")
     parser.add_argument("--verbose", "-v", action="store_true", help="Print debug information")
     args = parser.parse_args()
 
@@ -103,9 +104,17 @@ def main() -> None:
             print(f"  ✓  Total matches ({extracted_total} == {calc_total})", file=sys.stderr)
 
     # ── Phase 6: Append to CSV ──────────────────────────────────────────
-    append_to_csv(receipt, csv_path=args.csv)
+    appended = append_to_csv(
+        receipt,
+        csv_path=args.csv,
+        source_file=image_input.filename,
+        force=args.force,
+    )
     if args.verbose:
-        print(f"[*] Appended to {args.csv}", file=sys.stderr)
+        if appended:
+            print(f"[*] Appended to {args.csv}", file=sys.stderr)
+        else:
+            print(f"[*] Skipped (duplicate): {args.csv}", file=sys.stderr)
 
 
 if __name__ == "__main__":
