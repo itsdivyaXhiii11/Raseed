@@ -37,6 +37,10 @@ SAMPLE_DIR = DATA_DIR / "sample_receipts"
 CSV_PATH = str(DATA_DIR / "expenses.csv")
 JSON_DIR = str(DATA_DIR / "receipts_json")
 
+# In-memory store for uploaded images so we can serve them back
+# Keyed by filename, value is (image_bytes, suffix)
+_uploaded_images: dict = {}
+
 # ═══════════════════════════════════════════════════════════════════════════
 #  FRONTEND — Modern HTML/CSS/JS SPA
 # ═══════════════════════════════════════════════════════════════════════════
@@ -789,10 +793,20 @@ async function send(fd, name) {
     showLoad(true);
     try {
         const r = await fetch('/api/upload', { method: 'POST', body: fd });
+        if (!r.ok) {
+            const errText = await r.text();
+            try { const ej = JSON.parse(errText); toast(ej.error || 'Upload error', 'e'); }
+            catch(e) { toast('Upload failed: ' + errText.slice(0, 100), 'e'); }
+            showLoad(false);
+            return;
+        }
         const d = await r.json();
         if (d.error) { toast(d.error, 'e'); showLoad(false); return; }
         showRes(d, name);
-    } catch(e) { toast('Upload failed', 'e'); showLoad(false); }
+    } catch(e) {
+        toast('Upload error: ' + e.message, 'e');
+        showLoad(false);
+    }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -974,6 +988,9 @@ loadSamples();
 # ═══════════════════════════════════════════════════════════════════════════
 
 class Handler(BaseHTTPRequestHandler):
+    # Silence default logging (we do our own)
+    def log_message(self, format, *args):
+        pass
 
     def _json(self, data, status=200):
         self.send_response(status)
@@ -992,8 +1009,13 @@ class Handler(BaseHTTPRequestHandler):
         self._json({"error": msg}, status)
 
     def _body(self):
-        length = int(self.headers.get("Content-Length", 0))
-        return self.rfile.read(length) if length else b""
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            if length == 0:
+                return b""
+            return self.rfile.read(length)
+        except Exception:
+            return b""
 
     def do_GET(self):
         parsed = urlparse(self.path)
@@ -1024,6 +1046,15 @@ class Handler(BaseHTTPRequestHandler):
                 self._err(str(e), 500)
         elif path == "/api/image":
             n = qs.get("name", [""])[0]
+            # Check uploaded images first
+            if n in _uploaded_images:
+                img_bytes, suffix = _uploaded_images[n]
+                self.send_response(200)
+                self.send_header("Content-Type", f"image/{suffix.lstrip('.').replace('jpg', 'jpeg')}")
+                self.end_headers()
+                self.wfile.write(img_bytes)
+                return
+            # Then check sample directory
             fp = SAMPLE_DIR / n
             if fp.exists():
                 self.send_response(200)
@@ -1050,54 +1081,80 @@ class Handler(BaseHTTPRequestHandler):
             self._err("Not found", 404)
 
     def _parse_multipart(self, body: bytes, content_type: str):
-        """Parse multipart/form-data manually (cgi removed in Python 3.13)."""
+        """Parse multipart/form-data manually (cgi removed in Python 3.13+).
+
+        Handles: --boundary\r\nheaders\r\n\r\n<data>\r\n--boundary--\r\n
+        """
         boundary_match = re.search(r'boundary=([^;\s]+)', content_type)
         if not boundary_match:
             return None, None
         boundary = boundary_match.group(1).encode()
-        parts = body.split(b'--' + boundary)
+
+        # Split on the boundary delimiter
+        delimiter = b'--' + boundary
+        parts = body.split(delimiter)
+
         for part in parts:
-            if b'Content-Disposition' not in part:
-                continue
+            # Strip leading \r\n
+            if part.startswith(b'\r\n'):
+                part = part[2:]
+
+            # Find end of headers
             hdr_end = part.find(b'\r\n\r\n')
             if hdr_end == -1:
                 continue
+
             headers_raw = part[:hdr_end].decode(errors='replace')
             data = part[hdr_end + 4:]
-            # Remove trailing \r\n--
-            if data.endswith(b'\r\n'):
+
+            # Strip trailing \r\n-- (closing boundary)
+            if data.endswith(b'--\r\n'):
+                data = data[:-4]
+            elif data.endswith(b'--'):
                 data = data[:-2]
-            if data.endswith(b'--'):
+            elif data.endswith(b'\r\n'):
                 data = data[:-2]
-            if data.endswith(b'\r\n'):
-                data = data[:-2]
+
             name_match = re.search(r'name="([^"]+)"', headers_raw)
             filename_match = re.search(r'filename="([^"]*)"', headers_raw)
+
             if name_match and name_match.group(1) == 'image' and filename_match:
                 fn = filename_match.group(1) or 'upload.png'
                 return data, fn
+
         return None, None
 
     def do_POST(self):
-        if urlparse(self.path).path == "/api/upload":
-            body = self._body()
-            ct = self.headers.get("Content-Type", "")
-            data, filename = self._parse_multipart(body, ct)
-            if data is None or not filename:
-                self._err("No image uploaded")
-                return
-            suf = Path(filename).suffix or ".png"
-            with tempfile.NamedTemporaryFile(delete=False, suffix=suf) as tmp:
-                tmp.write(data)
-                tp = tmp.name
-            try:
-                self._json(_process(tp, filename))
-            except Exception as e:
-                self._err(str(e), 500)
-            finally:
-                os.unlink(tp)
-        else:
-            self._err("Not found", 404)
+        try:
+            if urlparse(self.path).path == "/api/upload":
+                body = self._body()
+                ct = self.headers.get("Content-Type", "")
+                if not body:
+                    self._err("Empty request body")
+                    return
+                data, filename = self._parse_multipart(body, ct)
+                if data is None or not filename:
+                    self._err("No image file found in upload. Ensure the form field is named 'image'.")
+                    return
+                suf = Path(filename).suffix or ".png"
+                # Store the uploaded image in memory for serving
+                _uploaded_images[filename] = (data, suf)
+                with tempfile.NamedTemporaryFile(delete=False, suffix=suf) as tmp:
+                    tmp.write(data)
+                    tp = tmp.name
+                try:
+                    self._json(_process(tp, filename))
+                except Exception as e:
+                    self._err(str(e), 500)
+                finally:
+                    try:
+                        os.unlink(tp)
+                    except Exception:
+                        pass
+            else:
+                self._err("Not found", 404)
+        except Exception as e:
+            self._err(f"Server error: {e}", 500)
 
 
 # ═══════════════════════════════════════════════════════════════════════════
