@@ -1,0 +1,8 @@
+shop_name,date,item_name,quantity,price,total,calculated_total,mismatch
+Big Bazaar,2024-12-01,Milk,1,56.0,115.0,115.0,False
+Big Bazaar,2024-12-01,Bread,1,35.0,115.0,115.0,False
+Big Bazaar,2024-12-01,Eggs,2,12.0,115.0,115.0,False
+FreshMart,2024-11-15,Apple,1,30.0,100.0,67.0,True
+FreshMart,2024-11-15,Banana,1,12.0,100.0,67.0,True
+FreshMart,2024-11-15,Orange,1,25.0,100.0,67.0,True
+Corner Tea Stall,2024-10-20,Tea,1,10.0,10.0,10.0,False
